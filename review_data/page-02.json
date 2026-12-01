@@ -3,7 +3,7 @@
   "image": "page_images/page-02.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:803231b3df4c170fe8b3688b5505209a4b23fc0b27be0ca1e85c0faaa137697a",
+  "base_hash": "sha256:b3d2cf80efa3221d4ac391b730977537769cb8d1660b09cbff6ae9c39e2a1fbe",
   "lines": [
     {
       "line_id": "_6b3b1f61-f88a-40ec-9d81-179bc3d495cd",
@@ -303,7 +303,7 @@
       "line_id": "_8edaad24-13a2-4b00-b97e-30bca09cd771",
       "kind": "main",
       "idx": 21,
-      "text": "נותנה ליכתב בימים הראשונים? והלא גם את אחרונים איסורא רבינו עליהו עד תחילת זמן הגאונים",
+      "text": "ניתנה ליכתב בימים הראשונים? והלא גם את אחרונים איסורא רבינו עליהו עד תחילת זמן הגאונים",
       "coords": {
         "HPOS": 317,
         "VPOS": 1798,
