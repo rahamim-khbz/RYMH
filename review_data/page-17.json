@@ -3,7 +3,7 @@
   "image": "page_images/page-17.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:d9036671ad1246853bff9bba5fbe9742196cebb100329ef4a4d7838f501fe354",
+  "base_hash": "sha256:67881c23ea5d3cfc252ed581440108e676b1ce8a9f341653e5ce5291f7e1f9f3",
   "lines": [
     {
       "line_id": "_7f505cdb-fac9-4f03-8128-d495ce46aa24",
@@ -602,19 +602,6 @@
         "VPOS": 3001,
         "WIDTH": 1952,
         "HEIGHT": 64
-      },
-      "para_start": false
-    },
-    {
-      "line_id": "_8deba3f0-5a4e-4a53-8d22-cae00d755563",
-      "kind": "footnote",
-      "idx": 2,
-      "text": "שהרי",
-      "coords": {
-        "HPOS": 311,
-        "VPOS": 3058,
-        "WIDTH": 87,
-        "HEIGHT": 51
       },
       "para_start": false
     }
