@@ -55,14 +55,12 @@
 
 /* English blocks in the text stream */
 .rdx-en {
-  margin: .35em 0 1.1em; padding: .55em .9em .7em; border-inline-start: 3px solid var(--accent);
+  margin: .35em 0 1.1em; padding: .6em .9em .7em; border-inline-start: 3px solid var(--accent);
   background: var(--note-bg); border-radius: 6px; text-align: left;
   font: calc(15px * var(--font-scale)) / 1.55 Georgia, "Times New Roman", serif; color: var(--ink);
 }
-.rdx-en-head { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin-bottom: .3em; font: 500 11px/1.3 var(--ui); }
-.rdx-en-tag { color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
-.rdx-en-meta { color: var(--muted); }
 .rdx-en-p { margin: .35em 0 0; }
+.rdx-en > p:first-child { margin-top: 0; }
 .rdx-pending { color: var(--muted); font-style: italic; }
 .rdx-fnm { color: var(--accent); font-size: .75em; }
 :root.rdx-noen .rdx-en { display: none; }

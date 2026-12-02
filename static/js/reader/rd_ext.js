@@ -50,8 +50,8 @@
   }
 
   // ---------- state ----------
-  var nikOn = get('nik') !== '0';
-  var enOn = get('en') !== '0';
+  var nikOn = get('nik') === '1';
+  var enOn = get('en') === '1';
   var NOTES = [];
   try { NOTES = JSON.parse(get('notes') || '[]') || []; } catch (e) { NOTES = []; }
   function saveNotes() { put('notes', JSON.stringify(NOTES)); refreshCounts(); }
@@ -188,14 +188,6 @@
     box.setAttribute('dir', 'ltr');
     box.setAttribute('lang', 'en');
     box.setAttribute('data-block', String(bi));
-    var head = el('div', 'rdx-en-head');
-    head.appendChild(el('span', 'rdx-en-tag', 'English'));
-    var ids = [];
-    b.items.forEach(function (it) { if (ids.indexOf(it.id) < 0) ids.push(it.id); });
-    var meta = pagesLabel(b.pages) + (ids.length ? ' · ' + ids.join(', ') : '');
-    if (b.groups.length > 1) meta += ' · covers ' + b.groups.length + ' Hebrew paragraphs';
-    head.appendChild(el('span', 'rdx-en-meta', meta));
-    box.appendChild(head);
     if (!b.items.length) box.appendChild(el('p', 'rdx-pending', '(translation pending)'));
     b.items.forEach(function (it) {
       var p = el('p', 'rdx-en-p');
@@ -255,10 +247,6 @@
         var box = el('div', 'rdx-en rdx-fn-en');
         box.setAttribute('dir', 'ltr');
         box.setAttribute('lang', 'en');
-        var head = el('div', 'rdx-en-head');
-        head.appendChild(el('span', 'rdx-en-tag', 'English'));
-        head.appendChild(el('span', 'rdx-en-meta', fns.join(', ')));
-        box.appendChild(head);
         var nid0 = currentNoteId();
         if (nid0 && D.notes[nid0] && D.notes[nid0].partial) {
           box.appendChild(el('p', 'rdx-pending', 'In the English source this note is part of note (' + (D.fn_markers[D.notes[nid0].fn] || '') + '); its English is shown here.'));
