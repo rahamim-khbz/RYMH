@@ -65,6 +65,10 @@
 .rdx-fnm { color: var(--accent); font-size: .75em; }
 :root.rdx-noen .rdx-en { display: none; }
 .rdx-fn-en { margin-top: 1em; }
+#footnoteDrawerRoot.rdx-fn-en-on .rdx-fn-en { display: block; }
+#footnoteDrawerRoot.rdx-fn-en-off .rdx-fn-en { display: none; }
+.fn-header-row, .fn-header-actions { flex-wrap: wrap; max-inline-size: 100%; }
+.fn-btn.rdx-fen { direction: ltr; unicode-bidi: isolate; }
 
 /* comment buttons */
 .para-block { position: relative; }

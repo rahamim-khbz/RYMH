@@ -52,6 +52,9 @@
   // ---------- state ----------
   var nikOn = get('nik') === '1';
   var enOn = get('en') === '1';
+  var fnEnOn = enOn;
+  var wasDrawerOpen = false;
+  var bFnEn = null;
   var NOTES = [];
   try { NOTES = JSON.parse(get('notes') || '[]') || []; } catch (e) { NOTES = []; }
   function saveNotes() { put('notes', JSON.stringify(NOTES)); refreshCounts(); }
@@ -99,16 +102,35 @@
     syncMirrors();
     sync(function () { applyAllNik(); });
   }
+  function setFnEn(on) {
+    fnEnOn = Boolean(on);
+    drawerRoot.classList.toggle('rdx-fn-en-on', fnEnOn);
+    drawerRoot.classList.toggle('rdx-fn-en-off', !fnEnOn);
+    if (bFnEn) bFnEn.setAttribute('aria-pressed', fnEnOn ? 'true' : 'false');
+    if (fnEnOn) {
+      var box = drawerRoot.querySelector('.rdx-fn-en');
+      var bodyEl = drawerRoot.querySelector('.fn-drawer-body');
+      if (box && bodyEl) {
+        var br = box.getBoundingClientRect();
+        var vr = bodyEl.getBoundingClientRect();
+        if (br.top >= vr.bottom - 20) {
+          bodyEl.scrollTop += br.top - vr.top - 12;
+        }
+      }
+    }
+  }
   function setEn(on) {
     enOn = on;
     put('en', on ? '1' : '0');
     bEn.setAttribute('aria-pressed', on ? 'true' : 'false');
     syncMirrors();
     sync(function () { root.classList.toggle('rdx-noen', !on); });
+    setFnEn(on);
   }
   bNik.setAttribute('aria-pressed', nikOn ? 'true' : 'false');
   bEn.setAttribute('aria-pressed', enOn ? 'true' : 'false');
   root.classList.toggle('rdx-noen', !enOn);
+  setFnEn(enOn);
   syncMirrors();
   bNik.addEventListener('click', function () { setNik(!nikOn); });
   bEn.addEventListener('click', function () { setEn(!enOn); });
@@ -225,7 +247,6 @@
 
   // ---------- footnote drawer ----------
   var lastTrigger = null;
-  var actionsDone = false;
   function currentNoteId() {
     var s = drawerRoot.querySelector('.fn-para .rline[data-line-id]');
     return s ? lineToNote[s.getAttribute('data-line-id')] || null : null;
@@ -261,21 +282,24 @@
         body.appendChild(box);
       }
     }
-    if (!actionsDone) {
-      var close = drawerRoot.querySelector('.fn-close-btn');
-      if (close) {
-        actionsDone = true;
-        var actions = close.parentNode;
-        var back = btn('fn-btn rdx-back', '↩ Back to text', 'Back to where this note is cited');
-        var com = btn('fn-btn rdx-fcbtn', '💬', 'Comment on this note');
-        actions.insertBefore(com, close);
-        actions.insertBefore(back, com);
-        back.addEventListener('click', backToText);
-        com.addEventListener('click', function () {
-          var nid = currentNoteId();
-          if (nid) openPop(noteTarget(nid), '', com.getBoundingClientRect());
-        });
-      }
+    var close = drawerRoot.querySelector('.fn-close-btn');
+    if (close && !close.parentNode.querySelector('.rdx-fen')) {
+      var actions = close.parentNode;
+      var back = btn('fn-btn rdx-back', '↩ Back to text', 'Back to where this note is cited');
+      bFnEn = btn('fn-btn rdx-fen', 'En.', 'En. — English translation (E)');
+      bFnEn.title = 'English translation (E)';
+      bFnEn.setAttribute('dir', 'ltr');
+      bFnEn.setAttribute('aria-pressed', fnEnOn ? 'true' : 'false');
+      var com = btn('fn-btn rdx-fcbtn', '💬', 'Comment on this note');
+      actions.insertBefore(com, close);
+      actions.insertBefore(bFnEn, com);
+      actions.insertBefore(back, bFnEn);
+      back.addEventListener('click', backToText);
+      bFnEn.addEventListener('click', function () { setFnEn(!fnEnOn); });
+      com.addEventListener('click', function () {
+        var nid = currentNoteId();
+        if (nid) openPop(noteTarget(nid), '', com.getBoundingClientRect());
+      });
     }
     refreshCounts();
   }
@@ -558,7 +582,7 @@
   card.appendChild(el('p', 'rdx-help-note', 'Shortcuts act on the paragraph under the mouse, or where text is selected, or the top paragraph on screen.'));
   var tbl = el('table');
   [['N', 'Niqqud on/off'],
-   ['E', 'English panel at the bottom; highlights the sentence matching where you are in the Hebrew'],
+   ['E', 'English panel at the bottom (or toggle English inside an open footnote); highlights the sentence matching where you are in the Hebrew'],
    ['C', 'Quick note here (select Hebrew first to quote it); ⌘↵ saves'],
    ['M', 'Printed scan on/off (on a phone: switch Text / Printed)'],
    ['?', 'This list'],
@@ -651,12 +675,18 @@
     }
     if (!D || readerShell.hidden || typing(e)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (!pop.hidden) return;
     var k = (e.key || '').toLowerCase();
+    var isHelpKey = e.key === '?' || (e.code === 'Slash' && e.shiftKey);
+    if (!help.hidden && !isHelpKey) return;
     if (k === 'n') setNik(!nikOn);
-    else if (k === 'e') openEnp(enp.hidden);
+    else if (k === 'e') {
+      if (drawerOpen()) setFnEn(!fnEnOn);
+      else openEnp(enp.hidden);
+    }
     else if (k === 'c') quickNote();
     else if (k === 'm') { if (!drawerOpen()) toggleScan(); }
-    else if (e.key === '?' || (e.code === 'Slash' && e.shiftKey)) showHelp(help.hidden);
+    else if (isHelpKey) showHelp(help.hidden);
     else return;
     e.preventDefault();
   }, true);
@@ -750,7 +780,17 @@
     setTimeout(function () { pending = false; decorateStream(); decorateDrawer(); }, 30);
   }
   new MutationObserver(schedule).observe(stream, { childList: true, subtree: true });
-  new MutationObserver(schedule).observe(drawerRoot, { childList: true, subtree: true });
+  new MutationObserver(function (muts) {
+    var open = drawerOpen();
+    if (open !== wasDrawerOpen) {
+      wasDrawerOpen = open;
+      if (open && !enp.hidden) openEnp(false);
+      if (fnEnOn !== enOn) setFnEn(enOn);
+    }
+    for (var i = 0; i < muts.length; i++) {
+      if (muts[i].type === 'childList') { schedule(); break; }
+    }
+  }).observe(drawerRoot, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 
   function resetReaderDecorations() {
     allSpans().forEach(function (s) {
@@ -760,6 +800,8 @@
     stream.querySelectorAll('.rdx-en, .rdx-cbtn').forEach(function (n) { n.remove(); });
     stream.querySelectorAll('[data-rdx]').forEach(function (n) { n.removeAttribute('data-rdx'); n.removeAttribute('data-rdx-gid'); });
     drawerRoot.querySelectorAll('.rdx-fn-en').forEach(function (n) { n.remove(); });
+    wasDrawerOpen = false;
+    setFnEn(enOn);
     nikStats = { applied: 0, mismatch: [] };
     closePop();
     openEnp(false);
