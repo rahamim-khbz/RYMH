@@ -62,8 +62,8 @@
   // ---------- toolbar ----------
   var tools = document.querySelector('.bar-tools');
   var settingsWrap = document.getElementById('settingsWrap');
-  var bNik = btn('rdx-tb', 'נִקּוּד', 'Niqqud on/off (N)');
-  var bEn = btn('rdx-tb', 'EN', 'English on/off');
+  var bNik = btn('rdx-tb', 'נִקּוּד', 'Niqqud on/off (N: tap to toggle, hold to peek)');
+  var bEn = btn('rdx-tb', 'EN', 'English on/off (E: tap to toggle, hold panel to peek)');
   var bExp = btn('rdx-tb rdx-exp', '⤓ 💬 0', 'Export notes (JSON)');
   var bHelp = btn('rdx-tb rdx-helpbtn', '?', 'Keyboard shortcuts (?)');
   var bOut = btn('rdx-tb rdx-out', 'Sign out', 'Sign out');
@@ -581,8 +581,8 @@
   card.appendChild(hh);
   card.appendChild(el('p', 'rdx-help-note', 'Shortcuts act on the paragraph under the mouse, or where text is selected, or the top paragraph on screen.'));
   var tbl = el('table');
-  [['N', 'Niqqud on/off'],
-   ['E', 'English panel at the bottom (or toggle English inside an open footnote); highlights the sentence matching where you are in the Hebrew'],
+  [['N', 'Niqqud on/off (tap to toggle, hold to peek)'],
+   ['E', 'English panel at the bottom (or toggle English inside an open footnote) — tap to toggle, hold to peek; highlights the sentence matching where you are in the Hebrew'],
    ['C', 'Quick note here (select Hebrew first to quote it); ⌘↵ saves'],
    ['M', 'Printed scan on/off (on a phone: switch Text / Printed)'],
    ['?', 'This list'],
@@ -662,13 +662,33 @@
       (window.MicroView && window.MicroView.isOpen && window.MicroView.isOpen())
     );
   }
+  var HOLD_MS = 250;
+  var holdKeys = {};
+  function shortcutKey(e) {
+    if (e.isComposing) return '';
+    var k = (e.key || '').toLowerCase();
+    if (k === 'n' || k === 'e' || k === 'c' || k === 'm') return k;
+    if (e.code === 'KeyN') return 'n';
+    if (e.code === 'KeyE') return 'e';
+    if (e.code === 'KeyC') return 'c';
+    if (e.code === 'KeyM') return 'm';
+    return '';
+  }
+  function releaseAllHolds(revert) {
+    ['e', 'n'].forEach(function (k) {
+      var st = holdKeys[k];
+      if (!st) return;
+      delete holdKeys[k];
+      if (revert) st.restore(st.prev);
+    });
+  }
   document.addEventListener('keydown', function (e) {
     if (externalModalOpen()) return;
     if (e.key === 'Escape') {
       var closed = true;
       if (!help.hidden) showHelp(false);
       else if (!pop.hidden) closePop();
-      else if (!enp.hidden) openEnp(false);
+      else if (!enp.hidden) { delete holdKeys.e; openEnp(false); }
       else closed = false;
       if (closed) { e.preventDefault(); e.stopImmediatePropagation(); }
       return;
@@ -676,20 +696,51 @@
     if (!D || readerShell.hidden || typing(e)) return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     if (!pop.hidden) return;
-    var k = (e.key || '').toLowerCase();
+    var k = shortcutKey(e);
     var isHelpKey = e.key === '?' || (e.code === 'Slash' && e.shiftKey);
     if (!help.hidden && !isHelpKey) return;
-    if (k === 'n') setNik(!nikOn);
-    else if (k === 'e') {
-      if (drawerOpen()) setFnEn(!fnEnOn);
-      else openEnp(enp.hidden);
+    if (k === 'n' || k === 'e') {
+      e.preventDefault();
+      if (e.repeat) {
+        if (holdKeys[k]) holdKeys[k].repeated = true;
+        return;
+      }
+      if (holdKeys[k]) return;
+      if (k === 'n') {
+        var nSt = { prev: nikOn, startedAt: Date.now(), repeated: false, restore: setNik };
+        holdKeys.n = nSt;
+        setNik(!nikOn);
+        nSt.startedAt = Date.now();
+      } else if (drawerOpen()) {
+        var feSt = { prev: fnEnOn, startedAt: Date.now(), repeated: false, restore: setFnEn };
+        holdKeys.e = feSt;
+        setFnEn(!fnEnOn);
+        feSt.startedAt = Date.now();
+      } else {
+        var eSt = { prev: !enp.hidden, startedAt: Date.now(), repeated: false, restore: openEnp };
+        holdKeys.e = eSt;
+        openEnp(enp.hidden);
+        eSt.startedAt = Date.now();
+      }
+      return;
     }
-    else if (k === 'c') quickNote();
+    if (e.repeat) return;
+    if (k === 'c') quickNote();
     else if (k === 'm') { if (!drawerOpen()) toggleScan(); }
     else if (isHelpKey) showHelp(help.hidden);
     else return;
     e.preventDefault();
   }, true);
+  document.addEventListener('keyup', function (e) {
+    var k = shortcutKey(e);
+    if ((k !== 'n' && k !== 'e') || !holdKeys[k]) return;
+    var st = holdKeys[k];
+    delete holdKeys[k];
+    if (st.repeated || (Date.now() - st.startedAt >= HOLD_MS)) {
+      st.restore(st.prev);
+    }
+  }, true);
+  window.addEventListener('blur', function () { releaseAllHolds(true); });
 
   // ---------- RTDB normalization ----------
   function toArr(v) {
@@ -810,6 +861,7 @@
 
   function lockToGate(msg, showIn, showOut) {
     D = null;
+    releaseAllHolds(false);
     blockAfter = {};
     lineToNote = {};
     resetReaderDecorations();
