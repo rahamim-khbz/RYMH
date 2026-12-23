@@ -3,7 +3,7 @@
   "image": "page_images/page-03.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:459df61b430f67ca2cd91a483c7b9d4dd80c54fe4aea5680cc992da215388dce",
+  "base_hash": "sha256:a807b855856e1db4eeb58318d66b212f31a54ac38e3cf7aa9871fe25989a68c7",
   "lines": [
     {
       "line_id": "_b6b4d9e2-0244-4a2e-aa6c-7808b89668f7",
@@ -93,7 +93,7 @@
       "line_id": "_82bbc0c2-e969-4e45-b7c5-642cf16425a1",
       "kind": "main",
       "idx": 6,
-      "text": "על רב דימי שהיה רוצה לכתוב הלכה לרב יוסף? ועוד בגטין ד\"ס חו\"ל להקשות לרבה ור\"י דגם בימי",
+      "text": "על רב דימי שהיה רוצה לכתוב הלכה לרב יוסף? ועוד בגטין ד\"ס הו\"ל להקשות לרבה ור\"י דגם בימי",
       "coords": {
         "HPOS": 152,
         "VPOS": 643,
