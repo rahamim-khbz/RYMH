@@ -52,6 +52,7 @@
   // ---------- state ----------
   var nikOn = get('nik') === '1';
   var enOn = get('en') === '1';
+  var sbsOn = get('layout') !== 'stacked';   // side by side unless turned off; a narrow text pane stays stacked
   var fnEnOn = enOn;
   var oursOn = get('ours') !== '0';
   var wasDrawerOpen = false;
@@ -65,12 +66,13 @@
   var settingsWrap = document.getElementById('settingsWrap');
   var bNik = btn('rdx-tb', 'נִקּוּד', 'Niqqud on/off (N: tap to toggle, hold to peek)');
   var bEn = btn('rdx-tb', 'EN', 'English on/off (E: tap to toggle, hold panel to peek)');
+  var bLay = btn('rdx-tb rdx-lay', '', 'English beside the Hebrew, or under it (L)');
   var bOurs = btn('rdx-tb', '◆', 'Our notes on/off: ◆ on the text, ◇ for a source');
   var bExp = btn('rdx-tb rdx-exp', '⤓ 💬 0', 'Export notes (JSON)');
   var bHelp = btn('rdx-tb rdx-helpbtn', '?', 'Keyboard shortcuts (?)');
   var bOut = btn('rdx-tb rdx-out', 'Sign out', 'Sign out');
   bOut.hidden = true;
-  [bNik, bEn, bOurs, bExp, bHelp, bOut].forEach(function (b) { tools.insertBefore(b, settingsWrap); });
+  [bNik, bEn, bLay, bOurs, bExp, bHelp, bOut].forEach(function (b) { tools.insertBefore(b, settingsWrap); });
 
   var settingsPop = document.getElementById('settingsPop');
   var mirrors = [];
@@ -78,8 +80,8 @@
     var grp = el('div', 'group rdx-popgroup');
     grp.setAttribute('role', 'group');
     grp.setAttribute('aria-label', 'Preview tools');
-    [bNik, bEn, bOurs, bExp, bHelp, bOut].forEach(function (orig) {
-      var m = btn('rdx-tb', orig.textContent, orig.title);
+    [bNik, bEn, bLay, bOurs, bExp, bHelp, bOut].forEach(function (orig) {
+      var m = btn('rdx-tb' + (orig === bLay ? ' rdx-lay' : ''), orig.textContent, orig.title);
       m.hidden = orig.hidden;
       m.addEventListener('click', function () { orig.click(); });
       mirrors.push([orig, m]);
@@ -97,6 +99,13 @@
   var title = document.querySelector('.bar-title');
   if (title) title.appendChild(el('span', 'rdx-badge', 'Preview'));
 
+  function setLayout(sbs) {
+    sbsOn = sbs;
+    put('layout', sbs ? 'sbs' : 'stacked');
+    bLay.setAttribute('aria-pressed', sbs ? 'true' : 'false');
+    syncMirrors();
+    sync(function () { root.classList.toggle('rdx-sbs', sbs); });
+  }
   function setNik(on) {
     nikOn = on;
     put('nik', on ? '1' : '0');
@@ -132,12 +141,15 @@
   bNik.setAttribute('aria-pressed', nikOn ? 'true' : 'false');
   bEn.setAttribute('aria-pressed', enOn ? 'true' : 'false');
   root.classList.toggle('rdx-noen', !enOn);
+  bLay.setAttribute('aria-pressed', sbsOn ? 'true' : 'false');
+  root.classList.toggle('rdx-sbs', sbsOn);
   bOurs.setAttribute('aria-pressed', oursOn ? 'true' : 'false');
   root.classList.toggle('rdx-noours', !oursOn);
   setFnEn(enOn);
   syncMirrors();
   bNik.addEventListener('click', function () { setNik(!nikOn); });
   bEn.addEventListener('click', function () { setEn(!enOn); });
+  bLay.addEventListener('click', function () { setLayout(!sbsOn); });
   bOurs.addEventListener('click', function () {
     oursOn = !oursOn; put('ours', oursOn ? '1' : '0');
     bOurs.setAttribute('aria-pressed', oursOn ? 'true' : 'false'); syncMirrors();
@@ -305,7 +317,11 @@
       }
       var bi = blockAfter[gid];
       if (bi != null && !stream.querySelector('.rdx-en[data-block="' + bi + '"]')) {
-        b.parentNode.insertBefore(makeEnBlock(bi), b.nextSibling);
+        // The English stays outside .para-block: that element's height drives the scan sync.
+        var pair = el('div', 'rdx-pair');
+        b.parentNode.insertBefore(pair, b);
+        pair.appendChild(b);
+        pair.appendChild(makeEnBlock(bi));
       }
     }
     var spans = stream.querySelectorAll('.rline[data-line-id]:not([data-rdxn])');
@@ -651,6 +667,7 @@
   var tbl = el('table');
   [['N', 'Niqqud on/off (tap to toggle, hold to peek)'],
    ['E', 'English panel at the bottom (or toggle English inside an open footnote) — tap to toggle, hold to peek; highlights the sentence matching where you are in the Hebrew'],
+   ['L', 'English beside the Hebrew, or under it (needs English on and a wide enough screen)'],
    ['C', 'Quick note here (select Hebrew first to quote it); ⌘↵ saves'],
    ['M', 'Printed scan on/off (on a phone: switch Text / Printed)'],
    ['?', 'This list'],
@@ -735,11 +752,12 @@
   function shortcutKey(e) {
     if (e.isComposing) return '';
     var k = (e.key || '').toLowerCase();
-    if (k === 'n' || k === 'e' || k === 'c' || k === 'm') return k;
+    if (k === 'n' || k === 'e' || k === 'c' || k === 'm' || k === 'l') return k;
     if (e.code === 'KeyN') return 'n';
     if (e.code === 'KeyE') return 'e';
     if (e.code === 'KeyC') return 'c';
     if (e.code === 'KeyM') return 'm';
+    if (e.code === 'KeyL') return 'l';
     return '';
   }
   function releaseAllHolds(revert) {
@@ -796,6 +814,7 @@
     if (e.repeat) return;
     if (k === 'c') quickNote();
     else if (k === 'm') { if (!drawerOpen()) toggleScan(); }
+    else if (k === 'l') { if (enOn) setLayout(!sbsOn); }
     else if (isHelpKey) showHelp(help.hidden);
     else return;
     e.preventDefault();
@@ -921,6 +940,10 @@
     document.querySelectorAll('.rdx-our').forEach(function (n) { n.remove(); });
     oursBox.hidden = true; oursBox.textContent = ''; oursFrom = null;
     stream.querySelectorAll('.rdx-en, .rdx-cbtn').forEach(function (n) { n.remove(); });
+    stream.querySelectorAll('.rdx-pair').forEach(function (n) {
+      while (n.firstChild) n.parentNode.insertBefore(n.firstChild, n);
+      n.remove();
+    });
     stream.querySelectorAll('[data-rdx]').forEach(function (n) { n.removeAttribute('data-rdx'); n.removeAttribute('data-rdx-gid'); });
     drawerRoot.querySelectorAll('.rdx-fn-en').forEach(function (n) { n.remove(); });
     wasDrawerOpen = false;

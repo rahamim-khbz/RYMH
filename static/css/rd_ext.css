@@ -144,3 +144,17 @@
 .rdx-our-s { font-size: 13px; color: var(--muted); }
 .rdx-our-he { font: 19px/1.5 var(--he); }
 .rdx-unconf { margin-inline-start: 8px; font-size: 11px; border: 1px solid var(--rule); border-radius: 999px; padding: 1px 7px; color: var(--muted); white-space: nowrap; }
+
+/* a Hebrew paragraph with its English; side by side only where the text pane is wide enough */
+.rdx-lay::before { content: ""; display: inline-block; width: 1.15em; height: .85em; border: 1.5px solid currentColor; border-radius: 2px; vertical-align: -.08em; background: linear-gradient(currentColor, currentColor) center / 1.5px 100% no-repeat; }
+:root.rdx-noen .btn.rdx-lay { display: none; }
+:root:not(.rdx-noen) .rdx-pair { margin-bottom: 1.5em; }
+:root:not(.rdx-noen) .rdx-pair > .para-block { margin-bottom: .2em; padding-block-end: 0; border-block-end: none; }
+:root:not(.rdx-noen) .rdx-pair > .rdx-en { margin-bottom: 0; }
+#textPane { container: textpane / inline-size; }
+@container textpane (min-width: 36rem) {
+  :root.rdx-sbs:not(.rdx-noen) .flow { max-inline-size: 78rem; }
+  :root.rdx-sbs:not(.rdx-noen) .rdx-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.4rem; align-items: start; }
+  :root.rdx-sbs:not(.rdx-noen) .rdx-pair > .rdx-en { margin-top: .3em; }
+}
+@media (max-width: 35.9rem) { .btn.rdx-lay { display: none; } }
