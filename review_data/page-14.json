@@ -3,7 +3,7 @@
   "image": "page_images/page-14.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:67cd52a416a236d7808e2fd1c9432196644d02aaa11f5f5b20c108ea18fab1cd",
+  "base_hash": "sha256:4ec21f556a364fbfdbd0c59f9a7acfa7c81dc5d8634296a13217ec311de7bd19",
   "lines": [
     {
       "line_id": "_fe577207-ad09-4af0-b1ce-4ecb3312363f",
@@ -611,7 +611,7 @@
       "line_id": "_fb92684a-7ed2-4e2d-a17c-e8e666d11dc3",
       "kind": "main",
       "idx": 43,
-      "text": "באומרו: וכן הברייתות כיצד נכתבו\" וע\"ז התחיל ספק זה במילת \"וכן\" ר\"ל",
+      "text": "באומרו: \"וכן הברייתות כיצד נכתבו\" וע\"ז התחיל ספק זה במילת \"וכן\" ר\"ל",
       "coords": {
         "HPOS": 289,
         "VPOS": 2885,

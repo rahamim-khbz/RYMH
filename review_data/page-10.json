@@ -3,7 +3,7 @@
   "image": "page_images/page-10.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:f4c7f97d6951d58492c5d7a3e9c78b06abef5fd828b904152ab9d843f80741f4",
+  "base_hash": "sha256:a825dab15fd4f2cc9b3dfe2f2cb820094225b0d2f3270883b1f493bf6d13d659",
   "lines": [
     {
       "line_id": "_2470c7e0-d9de-42d3-9cb7-de1aa60bea6c",
@@ -429,7 +429,7 @@
       "line_id": "_5b5066f0-30c9-4ef5-8064-e9693e24a329",
       "kind": "main",
       "idx": 30,
-      "text": "מיוחד תרגום, ואיסור הכתיבה לדברים שבע\"פ גדול הוא כששך, אלא ודאי דקי\"ל לעולא, דעל התרגום",
+      "text": "מיוחד תרגום, ואיסור הכתיבה לדברים שבע\"פ גדול הוא בששך, אלא ודאי דקי\"ל לעולא, דעל התרגום",
       "coords": {
         "HPOS": 282,
         "VPOS": 2170,

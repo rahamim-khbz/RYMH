@@ -3,13 +3,13 @@
   "image": "page_images/page-56.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:ee0299057be3e90321d4a3791e5db7a1c25f0abf49b272f2a91d1e240efcb92a",
+  "base_hash": "sha256:bc6165fccbf19a7543ec26f949733f4b7487ea76a82b22cc288bd3df3ebefff6",
   "lines": [
     {
       "line_id": "eSc_line_d9fced05",
       "kind": "main",
       "idx": 0,
-      "text": "**הענף הד**",
+      "text": "**הענף הד'**",
       "coords": {
         "HPOS": 1994,
         "VPOS": 262,
@@ -205,7 +205,7 @@
       "line_id": "eSc_line_80192065",
       "kind": "main",
       "idx": 14,
-      "text": "תאריך אלי רוחך הטובה לתת אזן מקשבת גם אל כל אשר אוסיף עוד, לשום לפניך היום בענף הד",
+      "text": "תאריך אלי רוחך הטובה לתת אזן מקשבת גם אל כל אשר אוסיף עוד, לשום לפניך היום בענף הד'",
       "coords": {
         "HPOS": 300,
         "VPOS": 1098,

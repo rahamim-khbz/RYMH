@@ -3,7 +3,7 @@
   "image": "page_images/page-04.png",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:00af922f6b7d8ce198658e80877b697cd2c4f31de11891b9b18696ed446f4003",
+  "base_hash": "sha256:0ab219a14330e0247757adbeefd6fd91e1d8ce1be8ff21b1153ba639c91126ca",
   "lines": [
     {
       "line_id": "_a0b61537-86cc-48b9-ae92-fe9ffd0c0d77",
@@ -387,7 +387,7 @@
       "line_id": "_97fba3b3-8ce2-4a30-a9e8-1fde159d4ca6",
       "kind": "main",
       "idx": 27,
-      "text": "הקורא החביב בעשר חלות שאל ימהר להוציא דבר מפיו נגד כל מה שאכתוב עד תום כל דברי מתחילתן",
+      "text": "הקורא החביב בעשר חלו'ת שאל ימהר להוציא דבר מפיו נגד כל מה שאכתוב עד תום כל דברי מתחילתן",
       "coords": {
         "HPOS": 302,
         "VPOS": 1989,

@@ -3,7 +3,7 @@
   "image": "page_images/page-42.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:b23a6f35d13f5e58ebe7cabb004a4d3800f99ac71d4f00022dac8272c0a1f439",
+  "base_hash": "sha256:f18979ff0fe409c264814c40731bb272ba759bcf3a49a37ef867ab595a9db2ea",
   "lines": [
     {
       "line_id": "eSc_line_216c9ad5",
@@ -527,7 +527,7 @@
       "line_id": "eSc_line_38a07fc2",
       "kind": "footnote",
       "idx": 0,
-      "text": "(*) עכשיו הדפיסו בווין אהובינו החכם החוקר מוהרר\"ז ן' כ\"ט וכדלקמן הערה(",
+      "text": "(*) עכשיו הדפיסו בווין אהובינו החכם החוקר מוהרר\"ז ן' כ\"ט וכדלקמן הערה ( )",
       "coords": {
         "HPOS": 869,
         "VPOS": 2564,
