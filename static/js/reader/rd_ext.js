@@ -53,6 +53,7 @@
   var nikOn = get('nik') === '1';
   var enOn = get('en') === '1';
   var fnEnOn = enOn;
+  var oursOn = get('ours') !== '0';
   var wasDrawerOpen = false;
   var bFnEn = null;
   var NOTES = [];
@@ -64,11 +65,12 @@
   var settingsWrap = document.getElementById('settingsWrap');
   var bNik = btn('rdx-tb', 'נִקּוּד', 'Niqqud on/off (N: tap to toggle, hold to peek)');
   var bEn = btn('rdx-tb', 'EN', 'English on/off (E: tap to toggle, hold panel to peek)');
+  var bOurs = btn('rdx-tb', '◆', 'Our notes on/off: ◆ on the text, ◇ for a source');
   var bExp = btn('rdx-tb rdx-exp', '⤓ 💬 0', 'Export notes (JSON)');
   var bHelp = btn('rdx-tb rdx-helpbtn', '?', 'Keyboard shortcuts (?)');
   var bOut = btn('rdx-tb rdx-out', 'Sign out', 'Sign out');
   bOut.hidden = true;
-  [bNik, bEn, bExp, bHelp, bOut].forEach(function (b) { tools.insertBefore(b, settingsWrap); });
+  [bNik, bEn, bOurs, bExp, bHelp, bOut].forEach(function (b) { tools.insertBefore(b, settingsWrap); });
 
   var settingsPop = document.getElementById('settingsPop');
   var mirrors = [];
@@ -76,7 +78,7 @@
     var grp = el('div', 'group rdx-popgroup');
     grp.setAttribute('role', 'group');
     grp.setAttribute('aria-label', 'Preview tools');
-    [bNik, bEn, bExp, bHelp, bOut].forEach(function (orig) {
+    [bNik, bEn, bOurs, bExp, bHelp, bOut].forEach(function (orig) {
       var m = btn('rdx-tb', orig.textContent, orig.title);
       m.hidden = orig.hidden;
       m.addEventListener('click', function () { orig.click(); });
@@ -130,10 +132,17 @@
   bNik.setAttribute('aria-pressed', nikOn ? 'true' : 'false');
   bEn.setAttribute('aria-pressed', enOn ? 'true' : 'false');
   root.classList.toggle('rdx-noen', !enOn);
+  bOurs.setAttribute('aria-pressed', oursOn ? 'true' : 'false');
+  root.classList.toggle('rdx-noours', !oursOn);
   setFnEn(enOn);
   syncMirrors();
   bNik.addEventListener('click', function () { setNik(!nikOn); });
   bEn.addEventListener('click', function () { setEn(!enOn); });
+  bOurs.addEventListener('click', function () {
+    oursOn = !oursOn; put('ours', oursOn ? '1' : '0');
+    bOurs.setAttribute('aria-pressed', oursOn ? 'true' : 'false'); syncMirrors();
+    sync(function () { root.classList.toggle('rdx-noours', !oursOn); });
+  });
 
   // ---------- niqqud on line spans ----------
   var nikInfo = new WeakMap();
@@ -142,8 +151,67 @@
     if (stream.contains(span)) return span.getAttribute('data-para') + '|' + span.getAttribute('data-line-idx');
     return span.getAttribute('data-para') + '|' + span.getAttribute('data-line-id');
   }
+  // ---------- our own notes (◆ on the text, ◇ for a source) ----------
+  // The sign itself is drawn by CSS, so the line's text (selection, copy, niqqud) is unchanged.
+  function addOurs(span) {
+    var list = D && D.ours && D.ours[lineKey(span)];
+    if (!list) return;
+    for (var i = list.length - 1; i >= 0; i--) {
+      var w = document.createTreeWalker(span, NodeFilter.SHOW_TEXT), n, pos = 0;
+      while ((n = w.nextNode()) && pos + n.data.length < list[i][0]) pos += n.data.length;
+      if (!n) continue;
+      var src = list[i][1].every(function (x) { return x.k === 'src'; });
+      var b = el('button', 'rdx-our' + (src ? ' src' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-label', src ? 'Our note: source' : 'Our note');
+      b.rdxOurs = list[i][1];
+      if (list[i][0] - pos < n.data.length) n.splitText(list[i][0] - pos);
+      n.parentNode.insertBefore(b, n.nextSibling);
+    }
+  }
+  var oursBox = el('div', 'rdx-pop rdx-ours');
+  oursBox.hidden = true;
+  oursBox.setAttribute('role', 'dialog');
+  oursBox.setAttribute('aria-label', 'Our note');
+  drawerRoot.appendChild(oursBox);
+  var oursFrom = null;
+  function closeOurs() { oursBox.hidden = true; if (oursFrom && document.contains(oursFrom)) oursFrom.focus(); oursFrom = null; }
+  function link(l) { var a = el('a', null, l[0]); a.href = l[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; }
+  function openOurs(b) {
+    oursBox.textContent = '';
+    var head = el('div', 'rdx-pop-head');
+    head.appendChild(el('span', 'rdx-pop-lbl', 'Our note, not in the print'));
+    var x = btn('rdx-x', '✕', 'Close (Esc)'); x.addEventListener('click', closeOurs); head.appendChild(x);
+    oursBox.appendChild(head);
+    b.rdxOurs.forEach(function (n) {
+      var d = el('div', 'rdx-our-n');
+      if (n.k === 'src') {
+        var h = el('p', null); h.appendChild(n.ok ? link(n.l[0]) : el('span', null, n.s));
+        if (!n.ok) h.appendChild(el('span', 'rdx-unconf', 'Not confirmed'));
+        d.appendChild(h);
+        if (n.why) d.appendChild(el('p', 'rdx-our-s', n.why));
+        if (n.t) d.appendChild(el('p', 'rdx-our-s', n.t));
+      } else {
+        if (n.k === 'hint') d.appendChild(el('p', 'rdx-our-s', n.ok ? 'On the mark inside the word' : 'On the mark inside the word. A suggestion, not yet reviewed.'));
+        var t = el('p', n.k === 'defus' ? 'rdx-our-he' : null, n.t); t.setAttribute('dir', n.k === 'defus' ? 'rtl' : 'ltr'); d.appendChild(t);
+        if (n.l && n.l.length) { var p = el('p', 'rdx-our-s'); n.l.forEach(function (l, i) { if (i) p.appendChild(document.createTextNode(' · ')); p.appendChild(link(l)); }); d.appendChild(p); }
+      }
+      oursBox.appendChild(d);
+    });
+    oursFrom = b; oursBox.hidden = false;
+    var r = b.getBoundingClientRect(), w = oursBox.offsetWidth, h = oursBox.offsetHeight, y = r.bottom + 6;
+    if (y + h > innerHeight - 12) y = Math.max(12, r.top - h - 6);
+    oursBox.style.left = Math.max(12, Math.min(innerWidth - w - 12, r.left - w / 2)) + 'px'; oursBox.style.top = y + 'px';
+    x.focus();
+  }
+  document.addEventListener('click', function (ev) {
+    var t = ev.target, b = t && t.closest && t.closest('.rdx-our');
+    if (b) { ev.preventDefault(); ev.stopPropagation(); if (oursFrom === b) closeOurs(); else openOurs(b); }
+    else if (!oursBox.hidden && !oursBox.contains(t)) { oursBox.hidden = true; oursFrom = null; }
+  }, true);
   function prepNik(span) {
     span.setAttribute('data-rdxn', '1');
+    addOurs(span);
     var v = D && D.niqqud ? D.niqqud[lineKey(span)] : null;
     if (!v) return;
     var nodes = [];
@@ -687,6 +755,7 @@
     if (e.key === 'Escape') {
       var closed = true;
       if (!help.hidden) showHelp(false);
+      else if (!oursBox.hidden) closeOurs();
       else if (!pop.hidden) closePop();
       else if (!enp.hidden) { delete holdKeys.e; openEnp(false); }
       else closed = false;
@@ -818,6 +887,7 @@
       line_pos: linePos,
       niqqud: (raw.niqqud && typeof raw.niqqud === 'object') ? raw.niqqud : {},
       notes: notes,
+      ours: (raw.ours && typeof raw.ours === 'object') ? raw.ours : {},
       fn_en: (raw.fn_en && typeof raw.fn_en === 'object') ? raw.fn_en : {},
       fn_markers: (raw.fn_markers && typeof raw.fn_markers === 'object') ? raw.fn_markers : {}
     };
@@ -848,6 +918,8 @@
       setSpanNik(s, false);
       s.removeAttribute('data-rdxn');
     });
+    document.querySelectorAll('.rdx-our').forEach(function (n) { n.remove(); });
+    oursBox.hidden = true; oursBox.textContent = ''; oursFrom = null;
     stream.querySelectorAll('.rdx-en, .rdx-cbtn').forEach(function (n) { n.remove(); });
     stream.querySelectorAll('[data-rdx]').forEach(function (n) { n.removeAttribute('data-rdx'); n.removeAttribute('data-rdx-gid'); });
     drawerRoot.querySelectorAll('.rdx-fn-en').forEach(function (n) { n.remove(); });
