@@ -3,7 +3,7 @@
   "image": "page_images/page-32.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:d9faff221d8065895c27fcec6499541a5f1f3d915b50b1418bc68e794b4bdcbf",
+  "base_hash": "sha256:72320c5a6de235da73d962783aa4274c2e557ea307cdc7d57272c3c281a3fe2e",
   "lines": [
     {
       "line_id": "eSc_line_33bac019",
@@ -531,7 +531,7 @@
       "line_id": "eSc_line_e4a107cd",
       "kind": "footnote",
       "idx": 24,
-      "text": "תניא קמי רבי וזהו חידושו של החבר ודוק היטב והוא האמת. וע'כ משלי.",
+      "text": "תניא קמי רבי וזהו חידושו של החבר ודוק היטב והוא האמת. וע\"כ משלי.",
       "coords": {
         "HPOS": 1031,
         "VPOS": 2445,
