@@ -291,13 +291,20 @@
     box.setAttribute('lang', 'en');
     box.setAttribute('data-block', String(bi));
     if (!b.items.length) box.appendChild(el('p', 'rdx-pending', '(translation pending)'));
-    b.items.forEach(function (it) {
-      var p = el('p', 'rdx-en-p');
-      if (it.en) renderEn(p, it.en);
-      else { p.className += ' rdx-pending'; p.textContent = '(translation pending)'; }
-      box.appendChild(p);
-    });
+    fillItems(box, b);
     return box;
+  }
+  // One Hebrew paragraph = one English paragraph: its parts, which can end mid-sentence, are joined.
+  function fillItems(box, b) {
+    var one = b.groups.length === 1, p = null;
+    b.items.forEach(function (it, j) {
+      if (!p || !one) { p = el('p', 'rdx-en-p'); box.appendChild(p); }
+      else p.appendChild(document.createTextNode(' '));
+      var seg = el('span', 'rdx-seg'); seg.setAttribute('data-j', String(j));
+      if (it.en) renderEn(seg, it.en);
+      else { seg.className += ' rdx-pending'; seg.textContent = '(translation pending)'; }
+      p.appendChild(seg);
+    });
   }
 
   // ---------- decorate the stream as pages mount ----------
@@ -570,11 +577,7 @@
     var b = D && D.blocks[bi];
     if (!b) return;
     enpLbl.textContent = 'English · ' + pagesLabel(b.pages);
-    b.items.forEach(function (it, j) {
-      var p = el('p', 'rdx-en-p'); p.setAttribute('data-j', String(j));
-      if (it.en) renderEn(p, it.en); else { p.className += ' rdx-pending'; p.textContent = '(translation pending)'; }
-      enpBody.appendChild(p);
-    });
+    fillItems(enpBody, b);
     if (!b.items.length) enpBody.appendChild(el('p', 'rdx-pending', '(translation pending)'));
   }
   function textRange(rootEl, a, z) {
