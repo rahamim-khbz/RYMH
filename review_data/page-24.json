@@ -3,7 +3,7 @@
   "image": "page_images/page-24.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:ce9d514da78ba470428756a85ccf189cfa2f35064a500c52add5a8321e6488fa",
+  "base_hash": "sha256:91ba5e14c7e4788df6ae9612046f2e1121b012d427f103dd638d3621eca42055",
   "lines": [
     {
       "line_id": "eSc_line_8d047ccb",
@@ -233,7 +233,7 @@
       "line_id": "eSc_line_082db807",
       "kind": "main",
       "idx": 19,
-      "text": "על א' א' ועל אחרון אחרון. והנה מתחי' חיזק דעת השואל דר' חייא ודאי הוא מאריה מתניתא ועל",
+      "text": "על א' א' ועל אחרון אחרון. דהנה מתחי' חיזק דעת השואל דר' חייא ודאי הוא מאריה מתניתא ועל",
       "coords": {
         "HPOS": 280,
         "VPOS": 1001,

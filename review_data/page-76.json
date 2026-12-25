@@ -3,7 +3,7 @@
   "image": "page_images/page-76.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:6d589fcc5213ae1b37535e3bbdc6be4ac22f6457980bf2427e3a978cf89d5b21",
+  "base_hash": "sha256:328f5f93df6c3f2a2bb7d45d51c878d83c7202f5a72c8efaff093bab622caf92",
   "lines": [
     {
       "line_id": "eSc_line_d970d1b9",
@@ -303,7 +303,7 @@
       "line_id": "eSc_line_b523c91b",
       "kind": "main",
       "idx": 23,
-      "text": "**להיות תיבה להקרות כמלה, ואית דאמרי כתב הוא כתב הקדש שהן כ\"ב אותיות צורת כל א'**",
+      "text": "**להיות תיבה להקרות במלה, ואית דאמרי כתב הוא כתב הקדש שהן כ\"ב אותיות צורת כל א'**",
       "coords": {
         "HPOS": 330,
         "VPOS": 1662,

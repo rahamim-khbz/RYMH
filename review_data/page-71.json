@@ -3,7 +3,7 @@
   "image": "page_images/page-71.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:fd71b176f357c7591502319d77d17e9740ab5015676ad13f51219b97a8bca43e",
+  "base_hash": "sha256:c293a5c9df0092e6c5620330474878e8343b244cd0bb083c93b3b898ee01dd93",
   "lines": [
     {
       "line_id": "eSc_line_43f3ccf1",
@@ -415,7 +415,7 @@
       "line_id": "eSc_line_21f1cc55",
       "kind": "main",
       "idx": 29,
-      "text": "**קורא בהן כך**, תורה בכתב, ותורה בע\"פ, ולא אמר על מנת שתהא נוהג בהן ככך, שבו",
+      "text": "**קורא בהן כך**, תורה בכתב, ותורה בע\"פ, ולא אמר על מנת שתהא נוהג בהן בכך, שבו",
       "coords": {
         "HPOS": 231,
         "VPOS": 2106,
