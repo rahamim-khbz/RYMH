@@ -3,7 +3,7 @@
   "image": "page_images/page-64.jpg",
   "page_width": 2550,
   "page_height": 3300,
-  "base_hash": "sha256:4f8d5ac28bc3dd72813347f1a8ff1517a11f361d3f62e08e6a7f5e075e5d8a67",
+  "base_hash": "sha256:4245fa82d230620c4707d2230acaedbe043cb6378fc4b32801f52350d2f27f52",
   "lines": [
     {
       "line_id": "eSc_line_2fb02720",
@@ -37,7 +37,7 @@
       "line_id": "eSc_line_82c8e5f3",
       "kind": "main",
       "idx": 3,
-      "text": "**ודרש עת לעשות לה הפרו תורתך** והכל העלה בכתב על ספר, והוא חיבור",
+      "text": "**ודרש עת לעשות לה' הפרו תורתך** והכל העלה בכתב על ספר, והוא חיבור",
       "coords": {
         "HPOS": 282,
         "VPOS": 401,
